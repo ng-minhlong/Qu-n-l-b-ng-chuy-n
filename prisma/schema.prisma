@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Product {
+  ProductCode String @id
+
+  TotalQuantity Int
+
+  CustomerPickupDate DateTime
+
+  production ProductionData[]
+}
+
+model Stage {
+  StageCode String @id
+
+  StageName String
+
+  lines Line[]
+
+  production ProductionData[]
+}
+
+model Line {
+  LineCode String @id
+
+  StageCode String
+
+  LineName String
+
+  stage Stage @relation(fields: [StageCode], references: [StageCode])
+
+  slots LineTimeSlot[]
+
+  production ProductionData[]
+}
+
+model TimeSlot {
+  SlotCode String @id
+
+  SlotName String
+
+  lines LineTimeSlot[]
+}
+
+model LineTimeSlot {
+  LineCode  String
+  SlotCode  String
+  SortOrder Int      @default(1)
+  line      Line     @relation(fields: [LineCode], references: [LineCode])
+  slot      TimeSlot @relation(fields: [SlotCode], references: [SlotCode])
+
+  @@id([LineCode, SlotCode])
+}
+
+model ProductionData {
+  Id Int @id @default(autoincrement())
+
+  ProductionDate DateTime
+  ProductCode    String
+  StageCode      String
+  LineCode       String?
+  SlotCode       String?
+
+  PlanQuantity   Int      @default(0)
+  ActualQuantity Int      @default(0)
+  UpdatedBy      String?
+  UpdatedAt      DateTime @default(now())
+
+  product Product @relation(fields: [ProductCode], references: [ProductCode])
+  stage   Stage   @relation(fields: [StageCode], references: [StageCode])
+  line    Line?   @relation(fields: [LineCode], references: [LineCode])
+
+  // Move this all onto one single line:
+  @@unique([ProductionDate, ProductCode, StageCode, LineCode, SlotCode])
+}
