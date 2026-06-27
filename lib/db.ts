@@ -1,14 +1,14 @@
-import {PrismaClient } from "@prisma/client"
+import { PrismaClient } from "@prisma/client"
 import {Pool} from "pg"
 import {PrismaPg} from "@prisma/adapter-pg"
 
 
 
 const pool =
-new Pool({
- connectionString:
- process.env.DATABASE_URL
-})
+    new Pool({
+    connectionString:
+    process.env.DATABASE_URL
+    })
 
 
 const adapter =
@@ -24,15 +24,15 @@ global as unknown as {
 
 
 export const db =
-globalForPrisma.prisma ||
-new PrismaClient({
- adapter
+    globalForPrisma.prisma ||
+    new PrismaClient({
+    adapter
 })
 
 
 
 if(process.env.NODE_ENV !== "production"){
 
-globalForPrisma.prisma=db
+    globalForPrisma.prisma=db
 
 }
